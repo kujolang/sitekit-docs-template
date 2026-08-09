@@ -1,0 +1,24 @@
+site_url: http://127.0.0.1:4178
+site_title: Your Project Docs
+site_tagline: Clear guides, concepts, and reference for your project.
+
+output: output
+content: content
+templates: templates
+assets: assets
+
+blog_slug: blog
+posts_per_page: 6
+sort_by: order
+
+fonts: []
+
+robots: private
+llms: public
+
+watch: false
+minify: false
+download_remote_images: false
+no_index: false
+no_aux: false
+

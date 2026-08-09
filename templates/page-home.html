@@ -1,0 +1,28 @@
+<main class="docs-home" id="main-content">
+	<section class="sk-hero docs-home-hero" aria-labelledby="home-title">
+		<div class="docs-home-hero-copy">
+			<p class="docs-eyebrow">Documentation that starts useful</p>
+			<h1 id="home-title">{{title}}</h1>
+			<p class="docs-lede">{{description}}</p>
+			<div class="docs-home-actions"><a class="sk-button" href="/start-here/">Start here</a><a class="sk-button sk-button--secondary" href="/guides/first-guide/">Read a guide</a></div>
+		</div>
+		<figure class="sk-code-block docs-home-terminal"><figcaption><span>Build locally</span><button type="button" data-copy-code>Copy</button></figcaption><pre><code>./scripts/build.sh
+kujo serve output --port 4178</code></pre></figure>
+	</section>
+	<section class="docs-home-paths" aria-labelledby="paths-title">
+		<div class="docs-section-heading"><p class="docs-eyebrow">Choose a direction</p><h2 id="paths-title">A clear path through your docs.</h2><p>Give new readers an obvious first step, then let guides, concepts, and reference material carry them deeper.</p></div>
+		<div class="docs-card-grid">
+			<a class="sk-card" href="/start-here/"><span class="docs-card-index">01</span><h3>Start here</h3><p>Orient a new reader and point them toward the shortest successful path.</p><span class="docs-card-link">Begin →</span></a>
+			<a class="sk-card" href="/guides/"><span class="docs-card-index">02</span><h3>Follow a guide</h3><p>Teach a complete task with prerequisites, steps, and a verifiable result.</p><span class="docs-card-link">Browse guides →</span></a>
+			<a class="sk-card" href="/concepts/"><span class="docs-card-index">03</span><h3>Understand a concept</h3><p>Explain the ideas and boundaries readers need to make good decisions.</p><span class="docs-card-link">Explore concepts →</span></a>
+			<a class="sk-card" href="/reference/"><span class="docs-card-index">04</span><h3>Look up details</h3><p>Keep precise configuration and interface details easy to scan.</p><span class="docs-card-link">Open reference →</span></a>
+		</div>
+	</section>
+	<aside class="sk-alert docs-home-note" data-variant="neutral"><div><strong>Ready to customize</strong><p>Replace the example Markdown, update the site settings, and keep the templates and local build loop.</p></div></aside>
+	<section class="docs-home-footer-grid" aria-label="More documentation">
+		<div><p class="docs-eyebrow">Write</p><a href="/guides/first-guide/">Your first guide</a><a href="/concepts/documentation-structure/">Documentation structure</a></div>
+		<div><p class="docs-eyebrow">Configure</p><a href="/reference/site-configuration/">Site configuration</a><a href="/customize/">Customize the template</a></div>
+		<div><p class="docs-eyebrow">Review</p><a href="/blog/">Documentation updates</a><a href="/llms.txt">Machine-readable index</a></div>
+	</section>
+</main>
+
