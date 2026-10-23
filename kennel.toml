@@ -1,0 +1,24 @@
+[package]
+name = "sitekit-docs-template"
+version = "1.0.0"
+description = "Plug-and-play documentation template for Kujo SSG and SiteKit"
+license = "MIT"
+authors = ["Kujolang <contact@kujolang.ai>"]
+repository = "https://github.com/kujolang/sitekit-docs-template"
+documentation = "https://github.com/kujolang/sitekit-docs-template#readme"
+readme = "README.md"
+
+[package.exports]
+cli = "build.kujo"
+
+[kujo]
+minimum_version = "1.0.0"
+entry = "build.kujo"
+sources = ["."]
+includes = ["README.md", "LICENSE", "CHANGELOG.md", "VERSION", "scripts", "content", "templates", "assets", "kujo-ssg.yml", "UPSTREAM.md"]
+excludes = [".git", ".sitekit-docs-template", ".kennel_tmp", "kennel_packages", "node_modules", "target", "dist", "build", "output", "__pycache__", ".runtime", ".loop-engineering"]
+
+[dependencies]
+
+[scripts]
+verify = "bash scripts/test-template.sh"

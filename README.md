@@ -1,5 +1,9 @@
 # SiteKit Docs Template
 
+[![Version](https://img.shields.io/badge/version-1.0.0-black)](https://github.com/kujolang/sitekit-docs-template)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+[![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-white.svg)](https://github.com/kujolang/kujo)
+
 A polished, self-contained documentation starter for [Kujo SSG](https://github.com/kujolang/ssg), styled with [SiteKit](https://github.com/kujolang/site-kit). It is the reusable, product-neutral version of the design created for the Kujo language documentation site.
 
 The repository is intentionally boring to adopt: download it, edit a few values, replace the example Markdown, and build. The SSG entrypoint, SiteKit distribution, local search generator, templates, assets, and validation script are already included.
