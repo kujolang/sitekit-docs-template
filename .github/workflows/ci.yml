@@ -9,16 +9,35 @@ permissions:
 
 jobs:
   template-contract:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        kujo: [v1.0.0, v1.10.0]
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Kujo 1.0.0
-        run: |
-          curl -fsSLO https://github.com/kujolang/kujo/releases/download/v1.0.0/kujo-v1.0.0-linux-x64.tar.gz
-          curl -fsSLO https://github.com/kujolang/kujo/releases/download/v1.0.0/kujo-v1.0.0-linux-x64.tar.gz.sha256
-          sha256sum --check kujo-v1.0.0-linux-x64.tar.gz.sha256
-          tar -xzf kujo-v1.0.0-linux-x64.tar.gz
-          sudo install kujo /usr/local/bin/kujo
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: kujolang/kujo/.github/actions/setup-kujo@2cfaf185ad03059c89ef4f72fb061074255d00fc
+        id: runtime
+        with:
+          version: ${{ matrix.kujo }}
       - name: Verify reusable template
+        env:
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: bash scripts/test-template.sh
+      - name: Verify a clean extracted source package
+        if: matrix.kujo == 'v1.10.0'
+        env:
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
+          TEST_TEMPLATE_OUTPUT: '1'
+        run: |
+          bash scripts/package.sh
+          package="dist/sitekit-docs-template-v$(cat VERSION).tar.gz"
+          first=$(sha256sum "$package")
+          bash scripts/package.sh
+          test "$(sha256sum "$package")" = "$first"
+          sample=$(mktemp -d "$RUNNER_TEMP/sitekit-docs-package.XXXXXX")
+          tar -xzf "$package" -C "$sample"
+          bash "$sample/scripts/test-template.sh"
 

@@ -29,7 +29,15 @@ if rg -n 'Kujo Docs|Learn Kujo|Build with Kujo|Kujo ecosystem|docs\.kujolang\.ai
 	fail "product-specific Kujo documentation leaked into reusable template surfaces"
 fi
 
+source_index=assets/js/docs-search-index.json
+original_index=absent
+if [[ -f "$source_index" ]]; then original_index="$(cksum "$source_index")"; fi
 SITE_URL=https://docs.example.test bash scripts/build.sh
+if [[ "$original_index" == absent ]]; then
+	[[ ! -e "$source_index" ]] || fail 'build created a source search index'
+else
+	[[ "$original_index" == "$(cksum "$source_index")" ]] || fail 'build changed the source search index'
+fi
 
 assert_path output/index.html
 assert_path output/start-here/index.html
@@ -50,8 +58,26 @@ assert_contains output/start-here/index.html 'class="docs-meta"'
 assert_contains output/start-here/index.html 'href="#pick-a-direction"'
 assert_contains output/guides/first-guide/index.html '<pre><code class="language-text"'
 assert_contains output/assets/js/docs-search-index.json '"title": "Write your first guide"'
+assert_contains output/assets/js/docs-search-index.json '"url": "/blog/welcome/"'
 assert_contains output/robots.txt 'Disallow: /'
 assert_contains output/sitemap.xml 'https://docs.example.test/guides/first-guide/'
+
+if [[ "${TEST_TEMPLATE_OUTPUT:-}" == 1 ]]; then
+	testroot="$(mktemp -d "${TMPDIR:-/tmp}/sitekit-docs-test.XXXXXX")"
+	trap 'rm -rf -- "$testroot"' EXIT
+	destination="$testroot/published site"
+	SITE_URL=https://docs.example.test bash scripts/build.sh --output "$destination" --blog-slug notes
+	assert_path "$destination/notes/welcome/index.html"
+	assert_contains "$destination/assets/js/docs-search-index.json" '"url": "/notes/welcome/"'
+	before="$(cksum "$destination/index.html" "$destination/assets/js/docs-search-index.json")"
+	mkdir "$testroot/invalid"
+	printf '%s\n' '<!DOCTYPE html><html lang="en"><body><p>Incomplete layout</p></body></html>' >"$testroot/invalid/layout.html"
+	if bash scripts/build.sh --output "$destination" --templates "$testroot/invalid"; then
+		fail 'an invalid site was published'
+	fi
+	[[ "$before" == "$(cksum "$destination/index.html" "$destination/assets/js/docs-search-index.json")" ]] ||
+		fail 'failed build changed the published site'
+fi
 
 printf 'Template contract passed\n'
 
