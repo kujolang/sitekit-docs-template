@@ -7,5 +7,5 @@
 
 The SiteKit distribution is copied without modification.
 
-The vendored SSG entrypoint has one intentional template-only patch: the default action for custom-collection cards reads `Read More` instead of `View Product`. This keeps arbitrary documentation collections product-neutral. All other SSG behavior remains pinned to 1.0.0.
+The vendored SSG entrypoint changes the default action for custom-collection cards from `View Product` to `Read More`. It also exposes the normalized build paths to the template wrapper through `--template-plan`. The wrapper uses these paths to validate a staged site before replacing its generated output.
 

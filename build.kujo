@@ -2815,6 +2815,7 @@ func apply_cli_overrides(settings, cli_args) {
 		"settings": settings,
 		"show_help": false,
 		"show_version": false,
+		"template_plan": false,
 		"init_format": "",
 		"errors": []
 	}
@@ -2827,6 +2828,11 @@ func apply_cli_overrides(settings, cli_args) {
 
 		token := cli_args[i]
 
+		if token == "--template-plan" {
+			result["template_plan"] = true
+			i := i + 1
+			continue
+		}
 		if token == "--help" || token == "-h" {
 			result["show_help"] = true
 			i := i + 1
@@ -4314,6 +4320,12 @@ if len(cli_result["errors"]) > 0 {
 	exit(1)
 }
 
+init_format := trim(to_string(cli_result["init_format"]))
+if cli_result["template_plan"] && (cli_result["show_help"] || cli_result["show_version"] || len(init_format) > 0) {
+	print("template-mode:passthrough")
+	exit(0)
+}
+
 if cli_result["show_help"] {
 	print_help()
 	exit(0)
@@ -4324,7 +4336,6 @@ if cli_result["show_version"] {
 	exit(0)
 }
 
-init_format := trim(to_string(cli_result["init_format"]))
 if len(init_format) > 0 {
 	init_project(init_format)
 	exit(0)
@@ -4336,6 +4347,19 @@ settings := normalize_result["settings"]
 if len(normalize_result["errors"]) > 0 {
 	print_errors(normalize_result["errors"])
 	exit(1)
+}
+
+if cli_result["template_plan"] {
+	print("template-mode:build")
+	for key in ["output", "content", "templates", "assets", "blog_slug", "posts_at_root", "phase"] {
+		value := to_string(settings[key])
+		if contains(value, "\n") || contains(value, "\r") {
+			print_errors(["Invalid template build setting: " + key])
+			exit(1)
+		}
+		print("template-" + key + ":" + value)
+	}
+	exit(0)
 }
 
 if settings["watch"] {

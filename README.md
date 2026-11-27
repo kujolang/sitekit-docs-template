@@ -96,9 +96,9 @@ bash scripts/test-template.sh
 ./scripts/package.sh
 ```
 
-- `build.sh` refreshes the local search index, runs the SSG, and validates generated HTML.
+- `build.sh` runs the SSG in a staging directory, generates the local search index from published routes, and validates HTML before replacing the configured output. Use a dedicated directory for generated output.
 - `test-template.sh` checks the source contract and verifies representative generated routes and assets.
-- `package.sh` creates `dist/sitekit-docs-template-v1.0.0.tar.gz`, excluding generated output and Git metadata. Extract it into an empty directory.
+- `package.sh` creates `dist/sitekit-docs-template-v1.0.0.tar.gz` from the committed source in a Git checkout. Commit the intended changes before packaging. Extract the archive into an empty directory.
 
 Generated files go under `output/`; do not edit them by hand.
 
@@ -107,7 +107,7 @@ Generated files go under `output/`; do not edit them by hand.
 The pinned versions and local patch are documented in `UPSTREAM.md`. Upgrade deliberately:
 
 1. Replace `build.kujo` with a reviewed Kujo SSG release entrypoint.
-2. Reapply or remove the documented generic collection-label patch.
+2. Reapply the template integration changes documented in `UPSTREAM.md`.
 3. Replace `assets/sitekit/` with the complete SiteKit release `dist/` directory.
 4. Run `bash scripts/test-template.sh` and review the rendered desktop and mobile site.
 

@@ -6,6 +6,9 @@ func usage() {
 	print("  --output <path>      Search index JSON path (default: assets/js/docs-search-index.json)")
 	print("  --site-url <url>     Optional absolute URL prefix")
 	print("  --base-route <slug>  Optional route prefix")
+	print("  --blog-slug <slug>   Blog route prefix (default: blog)")
+	print("  --posts-at-root <bool>  Omit the blog route prefix from posts")
+	print("  --published <dir>   Include only routes with rendered pages")
 }
 
 func fail(message) {
@@ -171,7 +174,7 @@ func parse_frontmatter(content) {
 	return {"meta": meta, "body": body}
 }
 
-func markdown_files_recursive(root) {
+func markdown_files(root, depth) {
 	if path_exists(root) == false || path_is_dir(root) == false {
 		return []
 	}
@@ -186,15 +189,15 @@ func markdown_files_recursive(root) {
 			continue
 		}
 		full := path_join(root, name)
-		if path_is_dir(full) {
-			child := markdown_files_recursive(full)
+		if depth == 0 && path_is_dir(full) {
+			child := markdown_files(full, depth + 1)
 			j := 0
 			loop {
 				if j >= len(child) { break }
 				files = push(files, child[j])
 				j = j + 1
 			}
-		} else if ends_with(name, ".md") {
+		} else if depth == 1 && ends_with(name, ".md") && path_is_file(full) {
 			files = push(files, full)
 		}
 	}
@@ -209,7 +212,7 @@ func strip_markdown(markdown) {
 	return trim(text)
 }
 
-func route_for(content_root, path, meta) {
+func route_for(content_root, path, meta, blog_slug, posts_at_root) {
 	rel := substring(path, len(content_root), len(path))
 	if starts_with(rel, "/") {
 		rel = substring(rel, 1, len(rel))
@@ -217,9 +220,17 @@ func route_for(content_root, path, meta) {
 	parts := split(rel, "/")
 	file_base := replace(parts[len(parts) - 1], ".md", "")
 	slug := clean_slug(file_base)
-	override := clean_slug(meta["custom_url"])
-	if len(trim(to_string(meta["custom_url"]))) > 0 && override != "untitled" {
-		slug = override
+	override := trim(to_string(meta["custom_url"]))
+	lowered := to_lower(override)
+	is_image := ends_with(lowered, ".jpg") || ends_with(lowered, ".jpeg") || ends_with(lowered, ".png") || ends_with(lowered, ".gif") || ends_with(lowered, ".webp")
+	if len(override) > 0 && contains(override, "/") == false && is_image == false {
+		slug = clean_slug(override)
+	}
+	if parts[0] == "posts" {
+		if !posts_at_root && len(blog_slug) > 0 {
+			return blog_slug + "/" + slug + "/"
+		}
+		return slug + "/"
 	}
 	if len(parts) >= 2 && parts[0] != "pages" {
 		return clean_slug(parts[0]) + "/" + slug + "/"
@@ -253,6 +264,9 @@ func main() {
 	}
 	content_root := option_value(cli_args, "--content", "content")
 	output_path := option_value(cli_args, "--output", "assets/js/docs-search-index.json")
+	published := trim(option_value(cli_args, "--published", ""))
+	blog_slug := trim(option_value(cli_args, "--blog-slug", "blog"))
+	posts_at_root := parse_bool_value(option_value(cli_args, "--posts-at-root", "false"), false)
 	site_url := trim(option_value(cli_args, "--site-url", ""))
 	if ends_with(site_url, "/") {
 		site_url = substring(site_url, 0, len(site_url) - 1)
@@ -262,7 +276,7 @@ func main() {
 		base_route = ""
 	}
 
-	files := markdown_files_recursive(content_root)
+	files := markdown_files(content_root, 0)
 	entries := []
 	i := 0
 	loop {
@@ -278,7 +292,10 @@ func main() {
 		if len(title) == 0 {
 			title = replace(basename(file), ".md", "")
 		}
-		route := route_for(content_root, file, meta)
+		route := route_for(content_root, file, meta, blog_slug, posts_at_root)
+		if len(published) > 0 && !path_is_file(path_join(published, route + "index.html")) {
+			continue
+		}
 		if len(base_route) > 0 {
 			route = base_route + "/" + route
 		}
