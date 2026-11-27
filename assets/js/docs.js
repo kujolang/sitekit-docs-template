@@ -74,8 +74,8 @@
 
 	document.querySelectorAll('.docs-sidebar a').forEach(function(link) {
 		var currentPath = window.location.pathname.replace(/index\.html$/, '');
-		var linkPath = new URL(link.href, window.location.origin).pathname.replace(/index\.html$/, '');
-		if (currentPath === linkPath || (linkPath !== '/' && currentPath.indexOf(linkPath) === 0)) {
+		var target = new URL(link.href);
+		if (target.origin === window.location.origin && currentPath === target.pathname.replace(/index\.html$/, '')) {
 			link.setAttribute('aria-current', 'page');
 		}
 	});
@@ -83,6 +83,31 @@
 	var input = document.getElementById('docs-search');
 	var panel = document.getElementById('docs-search-results');
 	var index = [];
+	var searchActive = false;
+
+	var normalizeItem = function(item) {
+		if (!item || typeof item.title !== 'string' || typeof item.url !== 'string') {
+			return null;
+		}
+		var target;
+		try {
+			target = new URL(item.url, window.location.href);
+		} catch (error) {
+			return null;
+		}
+		if (target.origin !== window.location.origin || !/^https?:$/.test(target.protocol) || target.username || target.password) {
+			return null;
+		}
+		var words = [item.title, item.description, item.section, item.audience, item.difficulty, item.status, item.version, item.text];
+		var tags = Array.isArray(item.tags) ? item.tags : [];
+		var headings = Array.isArray(item.headings) ? item.headings : [];
+		return {
+			url: target.href,
+			title: item.title,
+			description: item.description || item.section || item.route || '',
+			text: words.concat(tags, headings).filter(function(word) { return typeof word === 'string'; }).join(' ').toLowerCase()
+		};
+	};
 
 	var render = function(items, query) {
 		if (!panel) {
@@ -90,7 +115,7 @@
 		}
 		if (!query) {
 			panel.classList.remove('is-open');
-			panel.innerHTML = '';
+			panel.replaceChildren();
 			return;
 		}
 		if (!items.length) {
@@ -104,13 +129,12 @@
 		}
 		var fragment = document.createDocumentFragment();
 		items.slice(0, 8).forEach(function(item) {
-			var description = item.description || item.section || item.route || '';
 			var link = document.createElement('a');
 			var title = document.createElement('strong');
 			var summary = document.createElement('span');
 			link.href = item.url;
 			title.textContent = item.title;
-			summary.textContent = description;
+			summary.textContent = item.description;
 			link.append(title, summary);
 			fragment.appendChild(link);
 		});
@@ -123,40 +147,45 @@
 		if (!q) {
 			return [];
 		}
-		return index.filter(function(item) {
-			var haystack = [
-				item.title,
-				item.description,
-				item.section,
-				item.audience,
-				item.difficulty,
-				item.status,
-				item.version,
-				(item.tags || []).join(' '),
-				(item.headings || []).join(' '),
-				item.text
-			].join(' ').toLowerCase();
-			return haystack.indexOf(q) >= 0;
-		});
+		var results = [];
+		for (var i = 0; i < index.length && results.length < 8; i += 1) {
+			if (index[i].text.indexOf(q) >= 0) {
+				results.push(index[i]);
+			}
+		}
+		return results;
 	};
 
 	if (input && panel) {
-		fetch('/assets/js/docs-search-index.json')
-			.then(function(response) { return response.ok ? response.json() : {items: []}; })
-			.then(function(payload) { index = payload.items || []; })
+		var updateSearch = function() {
+			if (searchActive) {
+				render(search(input.value), input.value.trim());
+			}
+		};
+		fetch('/assets/js/docs-search-index.json', { mode: 'same-origin', redirect: 'error' })
+			.then(function(response) { return response.ok ? response.json() : null; })
+			.then(function(payload) {
+				index = payload && payload.schema_version === 'docs-search/v1' && Array.isArray(payload.items)
+					? payload.items.map(normalizeItem).filter(Boolean)
+					: [];
+				updateSearch();
+			})
 			.catch(function() { index = []; });
 
 		input.addEventListener('input', function() {
-			render(search(input.value), input.value.trim());
+			searchActive = true;
+			updateSearch();
 		});
 		input.addEventListener('keydown', function(event) {
 			if (event.key === 'Escape') {
+				searchActive = false;
 				input.value = '';
 				render([], '');
 			}
 		});
 		document.addEventListener('click', function(event) {
 			if (!panel.contains(event.target) && event.target !== input) {
+				searchActive = false;
 				panel.classList.remove('is-open');
 			}
 		});
@@ -194,14 +223,20 @@
 	};
 
 	var bindCopyButton = function(button, block) {
+		var text = block.textContent;
+		var resetLabel;
 		button.addEventListener('click', function() {
-			copyText(block.textContent).then(function() {
+			window.clearTimeout(resetLabel);
+			copyText(text).then(function() {
 				button.textContent = 'Copied';
-				window.setTimeout(function() { button.textContent = 'Copy'; }, 3000);
+				resetLabel = window.setTimeout(function() { button.textContent = 'Copy'; }, 3000);
 			}).catch(function() {
 				var selection = window.getSelection();
 				var range = document.createRange();
 				range.selectNodeContents(block);
+				if (block.contains(button)) {
+					range.setEndBefore(button);
+				}
 				selection.removeAllRanges();
 				selection.addRange(range);
 				button.textContent = 'Select and copy';
@@ -225,7 +260,7 @@
 		button.type = 'button';
 		button.className = 'copy-code-button';
 		button.textContent = 'Copy';
-		bindCopyButton(button, block);
+		bindCopyButton(button, block.querySelector('code') || block);
 		block.appendChild(button);
 	});
 
