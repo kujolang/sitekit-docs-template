@@ -134,22 +134,8 @@ func parse_frontmatter(content) {
 			idx = idx + 1
 		}
 		if found {
-			fm_lines := []
-			body_lines := []
-			idx = 1
-			loop {
-				if idx >= closing_line { break }
-				fm_lines = push(fm_lines, lines[idx])
-				idx = idx + 1
-			}
-			idx = closing_line + 1
-			loop {
-				if idx >= len(lines) { break }
-				body_lines = push(body_lines, lines[idx])
-				idx = idx + 1
-			}
-			fm_text := trim(join(fm_lines, "\n"))
-			body = trim(join(body_lines, "\n"))
+			fm_text := trim(join(slice(lines, 1, closing_line), "\n"))
+			body = trim(join(slice(lines, closing_line + 1, len(lines)), "\n"))
 			if len(fm_text) > 0 {
 				try {
 					parsed := parse_yaml(fm_text)
