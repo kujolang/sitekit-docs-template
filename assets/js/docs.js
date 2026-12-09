@@ -82,7 +82,8 @@
 
 	var input = document.getElementById('docs-search');
 	var panel = document.getElementById('docs-search-results');
-	var index = [];
+	var index = null;
+	var indexRequest = null;
 	var searchActive = false;
 
 	var normalizeItem = function(item) {
@@ -109,7 +110,7 @@
 		};
 	};
 
-	var render = function(items, query) {
+	var render = function(items, query, emptyMessage) {
 		if (!panel) {
 			return;
 		}
@@ -122,7 +123,7 @@
 			panel.replaceChildren();
 			var empty = document.createElement('p');
 			empty.className = 'docs-search-empty';
-			empty.textContent = 'No results found.';
+			empty.textContent = emptyMessage || 'No results found.';
 			panel.appendChild(empty);
 			panel.classList.add('is-open');
 			return;
@@ -157,24 +158,40 @@
 	};
 
 	if (input && panel) {
-		var updateSearch = function() {
-			if (searchActive) {
-				render(search(input.value), input.value.trim());
-			}
-		};
-		fetch('/assets/js/docs-search-index.json', { mode: 'same-origin', redirect: 'error' })
-			.then(function(response) { return response.ok ? response.json() : null; })
-			.then(function(payload) {
-				index = payload && payload.schema_version === 'docs-search/v1' && Array.isArray(payload.items)
-					? payload.items.map(normalizeItem).filter(Boolean)
-					: [];
-				updateSearch();
-			})
-			.catch(function() { index = []; });
-
 		input.addEventListener('input', function() {
 			searchActive = true;
-			updateSearch();
+			var query = input.value.trim();
+			if (!query || index) {
+				render(query ? search(query) : [], query);
+				return;
+			}
+
+			render([], query, 'Loading search…');
+			if (indexRequest) {
+				return;
+			}
+			indexRequest = fetch('/assets/js/docs-search-index.json', { mode: 'same-origin', redirect: 'error' })
+				.then(function(response) {
+					if (!response.ok) {
+						throw new Error('Search index request failed');
+					}
+					return response.json();
+				})
+				.then(function(payload) {
+					if (!payload || payload.schema_version !== 'docs-search/v1' || !Array.isArray(payload.items)) {
+						throw new Error('Invalid search index');
+					}
+					index = payload.items.map(normalizeItem).filter(Boolean);
+					if (searchActive) {
+						render(search(input.value), input.value.trim());
+					}
+				})
+				.catch(function() {
+					if (searchActive) {
+						render([], input.value.trim(), 'Search is unavailable. Try your search again.');
+					}
+				})
+				.finally(function() { indexRequest = null; });
 		});
 		input.addEventListener('keydown', function(event) {
 			if (event.key === 'Escape') {

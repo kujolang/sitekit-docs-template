@@ -4,6 +4,10 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+if command -v node >/dev/null 2>&1; then
+	node --test tests/docs-search.test.cjs
+fi
+
 fail() {
 	printf 'FAIL: %s\n' "$1"
 	exit 1
