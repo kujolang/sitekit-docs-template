@@ -1,6 +1,6 @@
 [package]
 name = "sitekit-docs-template"
-version = "1.0.0"
+version = "1.0.1"
 description = "Plug-and-play documentation template for Kujo SSG and SiteKit"
 license = "MIT"
 authors = ["Kujolang <contact@kujolang.ai>"]

@@ -1,6 +1,6 @@
 # SiteKit Docs Template
 
-[![Version](https://img.shields.io/badge/version-1.0.0-black)](https://github.com/kujolang/sitekit-docs-template)
+[![Version](https://img.shields.io/badge/version-1.0.1-black)](https://github.com/kujolang/sitekit-docs-template)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-white.svg)](https://github.com/kujolang/kujo)
 
@@ -98,7 +98,7 @@ bash scripts/test-template.sh
 
 - `build.sh` runs the SSG in a staging directory, generates the local search index from published routes, and validates HTML before replacing the configured output. Use a dedicated directory for generated output.
 - `test-template.sh` checks the source contract and verifies representative generated routes and assets.
-- `package.sh` creates `dist/sitekit-docs-template-v1.0.0.tar.gz` from the committed source in a Git checkout. Commit the intended changes before packaging. Extract the archive into an empty directory.
+- `package.sh` creates `dist/sitekit-docs-template-v1.0.1.tar.gz` from the committed source in a Git checkout. Commit the intended changes before packaging. Extract the archive into an empty directory.
 
 Generated files go under `output/`; do not edit them by hand.
 

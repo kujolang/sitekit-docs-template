@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-23
 
+- Verify compatibility with the official Kujo 1.11.0 release.
+- Validate routes before publishing, copy exact code and package committed template sources reproducibly.
 - Load the documentation search index on the first nonempty query and allow retry after a failed request.
 
 ## 1.0.0 - 2026-08-08
